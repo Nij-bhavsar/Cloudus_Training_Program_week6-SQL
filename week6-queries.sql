@@ -1,0 +1,108 @@
+CREATE DATABASE fresher_db;
+USE fresher_db;
+
+CREATE TABLE users (
+  id INT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  role VARCHAR(20) NOT NULL,
+  joined_on DATE NOT NULL
+);
+
+CREATE TABLE projects (
+  id INT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL,
+  client VARCHAR(100),
+  start_date DATE NOT NULL
+);
+
+CREATE TABLE tasks (
+  id INT PRIMARY KEY,
+  project_id INT NOT NULL,
+  assigned_to INT,
+  title VARCHAR(200) NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  priority VARCHAR(10) NOT NULL,
+  estimated_hours INT NOT NULL,
+  due_date DATE,
+  created_at DATE NOT NULL,
+  FOREIGN KEY (project_id) REFERENCES projects(id),
+  FOREIGN KEY (assigned_to) REFERENCES users(id)
+);
+
+INSERT INTO users VALUES
+(1, 'Aarav Shah', 'aarav@example.com', 'developer', '2026-01-10'),
+(2, 'Diya Patel', 'diya@example.com', 'developer', '2026-02-01'),
+(3, 'Kabir Mehta', 'kabir@example.com', 'tester', '2026-02-15'),
+(4, 'Isha Desai', 'isha@example.com', 'designer', '2026-03-01'),
+(5, 'Rohan Joshi', 'rohan@example.com', 'developer', '2026-03-20'),
+(6, 'Meera Iyer', 'meera@example.com', 'manager', '2025-11-05'),
+(7, 'Arjun Nair', 'arjun@example.com', 'tester', '2026-04-12');
+
+INSERT INTO projects VALUES
+(1, 'Shop Website', 'Green Mart', '2026-01-15'),
+(2, 'School App', 'Sunrise School', '2026-03-01'),
+(3, 'HR Portal', NULL, '2026-04-10'),
+(4, 'Travel Blog', 'Wander Co', '2026-06-01');
+
+INSERT INTO tasks VALUES
+(1, 1, 1, 'Set up project repo', 'done', 'high', 2, '2026-01-20', '2026-01-15'),
+(2, 1, 4, 'Design home page', 'done', 'high', 8, '2026-01-30', '2026-01-16'),
+(3, 1, 1, 'Build product list page', 'done', 'medium', 12, '2026-02-15', '2026-01-25'),
+(4, 1, 2, 'Add cart feature', 'in_progress', 'high', 16, '2026-03-10', '2026-02-10'),
+(5, 1, 3, 'Test checkout flow', 'todo', 'high', 6, '2026-03-20', '2026-02-20'),
+(6, 1, NULL, 'Write user guide', 'todo', 'low', 4, NULL, '2026-03-01'),
+(7, 2, 2, 'Create login screen', 'done', 'high', 6, '2026-03-15', '2026-03-02'),
+(8, 2, 5, 'Attendance module', 'in_progress', 'high', 20, '2026-04-30', '2026-03-10'),
+(9, 2, 4, 'Design report card layout', 'done', 'medium', 5, '2026-03-25', '2026-03-12'),
+(10, 2, 3, 'Test attendance module', 'todo', 'medium', 8, '2026-05-10', '2026-03-15'),
+(11, 2, 5, 'Fix login bug', 'done', 'high', 3, '2026-03-18', '2026-03-16'),
+(12, 2, NULL, 'Parent notifications', 'todo', 'low', 10, NULL, '2026-04-01'),
+(13, 3, 1, 'Employee list page', 'in_progress', 'medium', 10, '2026-05-15', '2026-04-12'),
+(14, 3, 2, 'Leave request form', 'todo', 'medium', 8, '2026-05-30', '2026-04-15'),
+(15, 3, 7, 'Test leave approval', 'todo', 'low', 4, '2026-06-05', '2026-04-20'),
+(16, 3, 5, 'Salary slip download', 'todo', 'high', 12, '2026-06-15', '2026-04-22'),
+(17, 1, 5, 'Payment gateway', 'in_progress', 'high', 14, '2026-03-30', '2026-03-05'),
+(18, 2, 2, 'Timetable screen', 'todo', 'medium', 9, '2026-05-20', '2026-04-05');
+
+select * from tasks;
+
+-- 1.Show the name and email of every developer. (3 rows) 
+SELECT name, email FROM users WHERE role = "developer";
+
+-- 2.Show every task that is not done, with its estimated hours, biggest first. (12 rows) 
+SELECT * FROM tasks;
+
+SELECT project_id, assigned_to, title, status, estimated_hours FROM tasks 
+WHERE status != "done" 
+ORDER BY estimated_hours DESC;
+
+-- 3.Show high-priority tasks that are still in todo, with their due date. (2 rows)
+SELECT project_id, assigned_to, title, priority, status, estimated_hours, due_date FROM tasks
+WHERE priority = "high" AND status = "todo";
+
+-- 4.Show tasks that have no due date. (2 rows) (using "IS NULL")
+SELECT project_id, assigned_to, title, priority, status, estimated_hours, due_date FROM tasks
+WHERE due_date IS NULL;
+
+-- 5.Show the 5 most recently created tasks. (5 rows) 
+SELECT project_id, assigned_to, title, priority, status, estimated_hours, due_date, created_at FROM tasks
+ORDER BY created_at DESC LIMIT 5;
+
+-- Extra Practice: projects with no client, tasks whose title contains the word "page", every different role in the users table.
+SELECT * FROM projects; 
+
+-- 1: projects with no client.
+SELECT * FROM projects 
+WHERE client IS NULL;
+
+-- 2: tasks whose title contains the word "page". (used double % for matching the result)
+SELECT * FROM tasks;
+
+SELECT * FROM tasks 
+WHERE title like "%page%";
+
+-- 3: every different role in the users table. (using DISTINCT).
+SELECT * FROM users;
+
+SELECT DISTINCT role FROM users;
