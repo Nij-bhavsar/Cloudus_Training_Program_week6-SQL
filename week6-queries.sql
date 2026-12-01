@@ -67,6 +67,7 @@ INSERT INTO tasks VALUES
 
 select * from tasks;
 
+-- QUERY SET 1 --
 -- 1.Show the name and email of every developer. (3 rows) 
 SELECT name, email FROM users WHERE role = "developer";
 
@@ -92,17 +93,89 @@ ORDER BY created_at DESC LIMIT 5;
 -- Extra Practice: projects with no client, tasks whose title contains the word "page", every different role in the users table.
 SELECT * FROM projects; 
 
--- 1: projects with no client.
+-- projects with no client.
 SELECT * FROM projects 
 WHERE client IS NULL;
 
--- 2: tasks whose title contains the word "page". (used double % for matching the result)
+-- tasks whose title contains the word "page". (used double % for matching the result)
 SELECT * FROM tasks;
 
 SELECT * FROM tasks 
 WHERE title like "%page%";
 
--- 3: every different role in the users table. (using DISTINCT).
+-- every different role in the users table. (using DISTINCT).
 SELECT * FROM users;
 
 SELECT DISTINCT role FROM users;
+
+-- <<<<<<<< Practice: operators and functions >>>>>>>>>
+
+-- • Show each task with its cost, if one hour costs 500 rupees (18 rows).
+SELECT * FROM tasks;
+SELECT 	title, estimated_hours * 500 AS cost FROM tasks;
+
+-- • Tasks with estimated hours between 5 and 10 (9 rows).
+SELECT title, estimated_hours FROM tasks WHERE estimated_hours BETWEEN 5 AND 10;
+
+-- • Tasks whose status is todo or in_progress, using IN (12 rows).
+SELECT title, status FROM tasks WHERE status IN('todo', 'in_progress');
+
+-- •Users whose name does not start with A (5 rows).
+SELECT * FROM users;
+
+SELECT name FROM users WHERE name NOT LIKE 'A%';
+
+-- • Users who joined in 2026, using YEAR (6 rows).
+SELECT name, joined_on FROM users WHERE YEAR(joined_on) = 2026;
+
+-- • Every user's name in capitals, with the number of characters in it (7 rows).
+SELECT upper(name) AS NAME, char_length(name) AS LENGTH FROM users;
+
+-- • Every user's first name only, using SUBSTRING_INDEX (7 rows).
+-- 1. using left function. 
+SELECT left(name, 5) AS name FROM users;
+-- 2. using substring_index.
+SELECT substring_index(name, ' ', 1) AS name FROM users;
+
+-- • Every task with its due date, showing "No due date" when it is empty, using IFNULL (18 rows).
+SELECT * FROM tasks;
+
+SELECT title, ifnull(due_date, 'No due date') AS due_date FROM tasks;
+
+-- •Tasks due in April 2026, using YEAR and MONTH (1 row).
+SELECT title, due_date FROM tasks WHERE year(due_date) = 2026 AND month(due_date) = 04;
+
+-- • For each task, the number of days between created_at and due_date, using DATEDIFF (18 rows).
+SELECT title, datediff(due_date, created_at) AS days FROM tasks ORDER BY days DESC;
+
+-- • Every user's joining date written like "10 Jan 2026", using DATE_FORMAT (7 rows).
+SELECT * FROM users;
+
+SELECT name, date_format(joined_on, '%d %b %Y') AS joined_date FROM users;
+
+-- <<<<<<<<< Query Set -2 >>>>>>>>>>
+
+-- 6. Show every task with the name of its project. (18 rows)
+SELECT * FROM tasks;
+SELECT * FROM projects;
+SELECT * FROM users;
+
+SELECT title AS task_name, name AS Project_name FROM tasks 
+JOIN projects 
+ON tasks.project_id = projects.id;
+
+-- 7. Show tasks that are in progress, with the name of the person working on them. (4 rows)
+SELECT distinct title AS task_name, name, status FROM tasks 
+JOIN users 
+ON tasks.assigned_to = users.id
+WHERE status = 'in_progress';
+
+-- 8.	Show all tasks of Shop Website with the assigned person's name, including tasks nobody is assigned to. (7 rows)
+
+SELECT t.title, u.name AS assigned_person 
+FROM tasks t
+INNER JOIN projects p
+	ON t.project_id = p.id
+LEFT JOIN users u 
+	ON t.assigned_to = u.id
+WHERE p.name= 'Shop Website';
