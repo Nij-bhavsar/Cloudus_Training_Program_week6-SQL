@@ -98,6 +98,11 @@ SELECT * FROM projects
 WHERE client IS NULL;
 
 -- tasks whose title contains the word "page". (used double % for matching the result)
+-- 1: projects with no client.
+SELECT * FROM projects 
+WHERE client IS NULL;
+
+-- 2: tasks whose title contains the word "page". (used double % for matching the result)
 SELECT * FROM tasks;
 
 SELECT * FROM tasks 
@@ -179,3 +184,7 @@ INNER JOIN projects p
 LEFT JOIN users u 
 	ON t.assigned_to = u.id
 WHERE p.name= 'Shop Website';
+-- 3: every different role in the users table. (using DISTINCT).
+SELECT * FROM users;
+
+SELECT DISTINCT role FROM users;
