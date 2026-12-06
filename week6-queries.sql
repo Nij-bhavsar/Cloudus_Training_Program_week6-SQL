@@ -108,7 +108,7 @@ SELECT * FROM tasks;
 SELECT * FROM tasks 
 WHERE title like "%page%";
 
--- every different role in the users table. (using DISTINCT).
+-- 3: every different role in the users table. (using DISTINCT).
 SELECT * FROM users;
 
 SELECT DISTINCT role FROM users;
@@ -175,7 +175,7 @@ JOIN users
 ON tasks.assigned_to = users.id
 WHERE status = 'in_progress';
 
--- 8.	Show all tasks of Shop Website with the assigned person's name, including tasks nobody is assigned to. (7 rows)
+-- 8. Show all tasks of Shop Website with the assigned person's name, including tasks nobody is assigned to. (7 rows)
 
 SELECT t.title, u.name AS assigned_person 
 FROM tasks t
@@ -184,7 +184,81 @@ INNER JOIN projects p
 LEFT JOIN users u 
 	ON t.assigned_to = u.id
 WHERE p.name= 'Shop Website';
--- 3: every different role in the users table. (using DISTINCT).
+
+-- 9. Find the user who has no tasks at all. (1 row)
+SELECT * FROM users;
+SELECT * FROM tasks;
+
+SELECT u.id, u.name, t.title FROM users u
+LEFT JOIN tasks t
+ON u.id = t.assigned_to
+WHERE t.id IS NULL;
+
+-- 10. Find the project that has no tasks yet. (1 row)
+SELECT * FROM projects;
+
+SELECT DISTINCT p.name AS project_name, t.title AS task FROM projects p
+LEFT JOIN tasks t
+ON p.id = t.project_id
+WHERE t.id IS NULL;
+
+-- >>>>>> EXTRA PRACTICE <<<<<<<<< -- 
+
+-- • Every School App task with the project name and the person's name, in one query using all three tables (6 rows).
+SELECT * FROM tasks;
 SELECT * FROM users;
 
-SELECT DISTINCT role FROM users;
+SELECT t.title AS tasks, p.name AS project_name, u.name AS person FROM tasks t
+INNER JOIN projects p 
+	ON t.project_id = p.id 
+LEFT JOIN users u
+	ON t.assigned_to = u.id
+WHERE p.name = "School App" AND assigned_to IS NOT NULL;
+
+-- >>>>>>> QUERY SET - 3 <<<<<<< --
+
+-- 11. How many tasks are there in each status? (3 rows)
+SELECT * FROM tasks;
+
+SELECT status, count(*) AS total_tasks FROM tasks
+GROUP BY status;
+
+-- 12. How many tasks does each project have? Include the project with zero tasks. (4 rows)
+SELECT * FROM tasks;
+
+SELECT p.name AS project_name, count(t.id) AS total_tasks FROM projects p
+LEFT JOIN tasks t
+	ON p.id = t.project_id
+GROUP BY p.id, p.name;
+
+-- 13. For each person, the total estimated hours of their unfinished tasks, highest first. (5 rows) 
+
+SELECT * FROM users;
+SELECT * FROM tasks;
+
+SELECT u.name, SUM(t.estimated_hours) AS total_hours FROM users u
+INNER JOIN tasks t
+	ON u.id = t.assigned_to
+WHERE t.status != "Completed"
+GROUP BY u.id, u.name
+ORDER BY total_hours DESC;
+
+-- 14. Which people have 3 or more tasks? (3 rows)
+
+SELECT u.name AS person, COUNT(t.id) AS total_tasks FROM users u
+INNER JOIN tasks t
+	ON u.id = t.assigned_to 
+GROUP BY u.id, u.name
+HAVING total_tasks >= 3;
+
+-- 15. For each project, show the number of done tasks and the total number of tasks side by side. (3 rows)
+
+SELECT p.name AS project_name, 
+	SUM(CASE 
+		WHEN t.status = 'done' THEN 1
+        ELSE 0
+	END) AS done_tasks, COUNT(t.id) AS total_tasks FROM projects p
+LEFT JOIN tasks t
+	ON p.id = t.project_id
+WHERE t.title IS NOT NULL
+GROUP BY p.id, p.name;
