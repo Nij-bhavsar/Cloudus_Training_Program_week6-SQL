@@ -314,4 +314,10 @@ INSERT INTO tasks VALUES
  WHERE id = 1;
  
  /* Error : 0	50	12:40:01	DELETE FROM projects 
-  WHERE id = 1	Error Code: 1451. Cannot delete or update a parent row: a foreign key constraint fails (`fresher_db`.`tasks`, CONSTRAINT `tasks_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`))	0.000 sec
+  WHERE id = 1	Error Code: 1451. Cannot delete or update a parent row: a foreign key constraint fails (`fresher_db`.`tasks`, CONSTRAINT `tasks_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`))	0.000 sec */
+  
+  -- >>>>>>> WEEK - 7 SQL <<<<<<<<< -- 
+  
+DROP DATABASE fresher_db;  
+-- then ran the previous commands for database creation and for inserting data!
+
