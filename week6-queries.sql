@@ -262,3 +262,56 @@ LEFT JOIN tasks t
 	ON p.id = t.project_id
 WHERE t.title IS NOT NULL
 GROUP BY p.id, p.name;
+
+-- >>>>>>> QUERY SET - 4 <<<<<< --
+
+-- 16. Add yourself as a new user with the role developer.
+SELECT * FROM users;
+
+INSERT INTO users values 
+(8, "Nij Bhavsar", "nij@gmail.com", "developer", current_date);
+
+-- 17. Assign the task "Write user guide" to yourself and set its status to in_progress.
+SELECT * FROM tasks;
+INSERT INTO tasks VALUES 
+(19, 4, 8, "Write user guide", "in_progress", "medium", 3, '2026-12-18', current_date);
+
+SELECT * FROM projects;
+
+-- 18. Mark every in-progress task of School App as done. (1 row changed)
+
+UPDATE tasks
+SET status = "done"
+WHERE project_id = 2 AND status = "in_progress";
+
+-- 19. Try to add a task with project_id 99, and a user with an email that already exists. Write down each error and which constraint stopped it.
+
+INSERT INTO users VALUES
+(9, "Jil Bhavsar", "nij@gmail.com", "tester", current_date);
+
+/*  ERROR : 0	39	12:29:57	INSERT INTO users VALUES
+ (9, "Jil Bhavsar", "nij@gmail.com", "tester", current_date)	Error Code: 1062. Duplicate entry 'nij@gmail.com' for key 'users.email'	0.016 sec, EMAIL constraint stopped it!*/
+
+INSERT INTO tasks VALUES 
+(20, 99, 9, "make a footer", "todo", "high", 5);
+
+/* Error : 0	40	12:31:46	INSERT INTO tasks VALUES 
+ (20, 99, 9, "make a footer", "todo", "high", 5)	Error Code: 1136. Column count doesn't match value count at row 1	0.000 sec, project_id stopped it! */
+ 
+ -- 20.	Delete the task "Fix login bug" safely: SELECT first, then DELETE. Then try to delete the Shop Website project and explain why the database refuses.
+ 
+ SELECT * FROM tasks;
+ 
+ SELECT * FROM tasks 
+ WHERE title = "Fix login bug";
+ 
+ DELETE FROM tasks 
+ WHERE id = 11;
+ 
+ SELECT * FROM projects;
+ 
+ DELETE FROM projects 
+ WHERE id = 1;
+ 
+ /* Error : 0	50	12:40:01	DELETE FROM projects 
+  WHERE id = 1	Error Code: 1451. Cannot delete or update a parent row: a foreign key constraint fails (`fresher_db`.`tasks`, CONSTRAINT `tasks_ibfk_1` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`))	0.000 sec
