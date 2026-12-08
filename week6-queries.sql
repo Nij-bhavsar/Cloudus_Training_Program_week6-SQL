@@ -321,3 +321,78 @@ INSERT INTO tasks VALUES
 DROP DATABASE fresher_db;  
 -- then ran the previous commands for database creation and for inserting data!
 
+-- >>>>>> Task: slow query lab <<<<<< -- 
+
+SET SESSION cte_max_recursion_depth = 200001;
+
+CREATE TABLE orders_big (
+  id INT PRIMARY KEY AUTO_INCREMENT,
+  customer_id INT NOT NULL,
+  status VARCHAR(20) NOT NULL,
+  amount DECIMAL(10,2) NOT NULL,
+  created_at DATETIME NOT NULL
+);
+
+INSERT INTO orders_big (customer_id, status, amount, created_at)
+WITH RECURSIVE seq (n) AS (
+  SELECT 1 UNION ALL SELECT n + 1 FROM seq WHERE n < 200000
+)
+SELECT
+  FLOOR(1 + RAND() * 5000),
+  ELT(FLOOR(1 + RAND() * 3), 'pending', 'paid', 'cancelled'),
+  ROUND(RAND() * 5000, 2),
+  DATE_SUB('2026-12-01 00:00:00', INTERVAL FLOOR(RAND() * 525600) MINUTE)
+FROM seq;
+
+-- 1. Run SELECT * FROM orders_big WHERE customer_id = 1234; and its EXPLAIN. Note the type and rows.
+SELECT * FROM orders_big WHERE customer_id = 1234; -- It has 46 rows for that customer_id.
+
+EXPLAIN SELECT * FROM orders_big WHERE customer_id = 1234;  -- it has one row that shows the select_type SIMPLE and shows 199917 rows.
+
+-- 2. Add an index on customer_id. Run the same query and EXPLAIN again. What changed?
+
+CREATE INDEX cust_ind
+ON orders_big(customer_id);
+/* after this the index column is shown in the explain. */
+
+-- 3. Add an index on created_at. Compare WHERE DATE(created_at) = '2026-06-15' with WHERE created_at >= '2026-06-15' AND created_at < '2026-06-16'. Which one uses the index, and why?
+
+CREATE INDEX ind_created_at
+ON orders_big(created_at);
+
+-- FIRST QUERY
+SELECT * FROM orders_big 
+WHERE DATE(created_at) = '2026-06-15';
+
+-- SECOND QUERY
+SELECT * FROM orders_big 
+WHERE created_at >= '2026-06-15' AND created_at < '2026-06-16';
+
+-- FOR CHECKING WHICH ONE USES INDEX
+EXPLAIN SELECT * FROM orders_big 
+WHERE DATE(created_at) = '2026-06-15';
+
+EXPLAIN SELECT * FROM orders_big 
+WHERE created_at >= '2026-06-15' AND created_at < '2026-06-16';
+
+-- ANSWER: For this the second query uses the index! Because it compares the date, that's why it uses index.
+
+-- 4. For WHERE customer_id = 1234 AND status = 'paid', create a composite index and check EXPLAIN. Then test a query on status alone. Is the composite index used? Explain using the leftmost-column rule.
+
+CREATE INDEX ind_cust_id_status
+ON orders_big(customer_id, status);
+
+EXPLAIN SELECT * FROM orders_big
+WHERE customer_id = 1234
+AND status = 'paid';
+
+-- testing a query for status alone.
+EXPLAIN SELECT * FROM orders_big 
+WHERE status = 'paid';
+
+-- testing a query for id alone.
+EXPLAIN SELECT * FROM orders_big 
+WHERE customer_id = 1234;
+
+/* ANSWER: I have check this above query alone and with both, then i have seen that the left side column uses index, 
+because when i create the index the first column is 'customer_id', so the sql does not use the index efficiently with the second column 'status'. */
