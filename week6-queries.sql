@@ -396,3 +396,52 @@ WHERE customer_id = 1234;
 
 /* ANSWER: I have check this above query alone and with both, then i have seen that the left side column uses index, 
 because when i create the index the first column is 'customer_id', so the sql does not use the index efficiently with the second column 'status'. */
+
+-- >>>>>>> Practice: Window functions <<<<<<<<< -- 
+
+-- • Number each task inside its project, oldest first, using ROW_NUMBER (18 rows).
+SELECT * FROM tasks;
+
+SELECT t.project_id, p.name, t.title,
+ROW_NUMBER() OVER 
+(PARTITION BY t.project_id
+ORDER BY created_at ASC, t.id ASC) AS task_number, t.created_at FROM tasks t
+JOIN projects p 
+	ON t.project_id = p.id;
+
+-- • The three most recent tasks of each project, in one query (9 rows).
+
+SELECT * FROM (SELECT t.project_id, p.name, t.title,
+ROW_NUMBER() OVER 
+(PARTITION BY t.project_id 
+ORDER BY created_at DESC) AS task_number, t.created_at FROM tasks t
+JOIN projects p 
+	ON t.project_id = p.id) AS ranked_task 
+    WHERE task_number <= 3;
+
+-- • Rank tasks by estimated hours inside each priority with RANK, then with DENSE_RANK. Find where the two give different numbers and explain why.
+
+SELECT id, title, priority, estimated_hours,
+RANK() OVER 
+(PARTITION BY priority
+ORDER BY estimated_hours DESC) AS task_RANK, 
+DENSE_RANK() OVER 
+(PARTITION BY priority
+ORDER BY estimated_hours DESC) AS dense_task_RANK FROM tasks;
+
+-- in the above query i get two equal rank of 6 because both the value have equal estimated_hours..
+
+-- • For each task, show the created_at of the previous task in the same project, using LAG (18 rows).
+SELECT id, title, priority, estimated_hours, created_at,
+LAG(created_at) OVER (
+	PARTITION BY project_id
+    ORDER BY created_at ASC) AS previous_task_date FROM tasks;
+    
+-- • A running total of estimated hours inside each project, by created date (18 rows).
+ 
+SELECT t.id, p.name, t.project_id, t.title, t.priority, t.estimated_hours AS estimated_tasks_hour,
+SUM(t.estimated_hours) OVER (
+	PARTITION BY t.project_id
+    ORDER BY t.created_at ASC) AS total_hours_project, t.created_at FROM tasks t
+    INNER JOIN projects p
+    ON t.project_id = p.id;
