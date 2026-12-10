@@ -422,8 +422,8 @@ JOIN projects p
 -- • Rank tasks by estimated hours inside each priority with RANK, then with DENSE_RANK. Find where the two give different numbers and explain why.
 
 SELECT id, title, priority, estimated_hours,
-RANK() OVER 
-(PARTITION BY priority
+RANK() OVER (
+PARTITION BY priority
 ORDER BY estimated_hours DESC) AS task_RANK, 
 DENSE_RANK() OVER 
 (PARTITION BY priority

@@ -214,8 +214,6 @@ SELECT * FROM memberships;
 SELECT * FROM members;
 SELECT DISTINCT class_name FROM classes;
 
--- QUERY 3: Revenue per trainer
-
 SELECT t.name AS trainer,
     ROUND(SUM(me.monthly_fee / x.total_classes), 2) AS total_revenue
 FROM memberships me

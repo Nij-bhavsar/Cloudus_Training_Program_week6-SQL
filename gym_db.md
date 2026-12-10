@@ -308,31 +308,27 @@ ORDER BY total_attendance DESC;
 **Goal:** Find members who have an active membership but have not attended any class in the last 30 days.
 
 ```sql
-SELECT
-    m.name,
-    m.email,
-    m.phone
+SELECT m.name, m.email, m.phone, b.status AS attendence
 FROM members m
-WHERE EXISTS (
-    SELECT 1
-    FROM memberships s
-    WHERE s.member_id = m.member_id
-      AND s.status = 'ACTIVE'
-)
-AND NOT EXISTS (
-    SELECT 1
-    FROM bookings b
-    JOIN classes c
-        ON b.class_id = c.class_id
-    WHERE b.member_id = m.member_id
-      AND b.status = 'ATTENDED'
-      AND c.class_time >= NOW() - INTERVAL 30 DAY
-      AND c.class_time <= NOW()
-);
+JOIN memberships s
+    ON m.member_id = s.member_id
+LEFT JOIN bookings b
+    ON m.member_id = b.member_id
+    AND b.status = 'ATTENDED'
+LEFT JOIN classes c
+    ON b.class_id = c.class_id
+    AND c.class_time >= NOW() - INTERVAL 30 DAY
+    AND c.class_time <= NOW()
+WHERE s.status = 'ACTIVE'
+AND c.class_id IS NULL;
 ```
 
-**Note:** This version uses `EXISTS` and `NOT EXISTS` to avoid duplicate member rows when a member has multiple membership records. The result changes depending on when you run it because it uses `NOW()`.
+**Expected result from your supplied sample data:**
 
+| name | email | phone | attendence |
+|---|---|---|---:|
+| New Member | new@gmail.com | 9876543215 | NULL |
+| Nij | nij@gmail.com | 9376543215 | NULL |
 ---
 
 # 6. Query 3 — Revenue allocated to each trainer
@@ -384,5 +380,4 @@ GROUP BY t.trainer_id, t.name;
 
 # 7. Design decision
 
-I have made this design of 6 tables which are `members`, `trainers`, `payments`, `classes`, `bookings`, `memberships`. all are connected with each other because these are the required tables, we can manage easily the gym members data.
-`members` table stores the member's personal data, `trainers` table stores the trainer's personal data, `payments` table stores the payment paid by all members, `classes` table stores the information about the classes, `bookings` table stores the data for newly joind members according to their classes, `memberships` table stores the data in which the member is active or not.
+I have made this design of 6 tables which are `members`, `trainers`, `payments`, `classes`, `bookings`, `memberships`. all are connected with each other because these are the required tables, we can manage easily the gym members data. `members` table stores the member's personal data, `trainers` table stores the trainer's personal data, `payments` table stores the payment paid by all members, `classes` table stores the information about the classes, `bookings` table stores the data for newly joind members according to their classes, `memberships` table stores the data in which the member is active or not.
