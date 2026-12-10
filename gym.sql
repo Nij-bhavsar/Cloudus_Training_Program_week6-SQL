@@ -185,7 +185,7 @@ VALUES
 (7, '2026-12-01', 1000, 'ACTIVE');
 
 -- QUERY 1: to find most popular classes.
-SELECT c.class_name, COUNT(booking_id) AS total_attendance FROM classes c
+SELECT c.class_name, COUNT(b.booking_id) AS total_attendance FROM classes c
 JOIN bookings b 
 ON c.class_id = b.class_id 
 WHERE b.status = 'ATTENDED' 
@@ -202,8 +202,6 @@ LEFT JOIN bookings b
     AND b.status = 'ATTENDED'
 LEFT JOIN classes c
     ON b.class_id = c.class_id
-    AND c.class_time >= NOW() - INTERVAL 30 DAY
-    AND c.class_time <= NOW()
 WHERE s.status = 'ACTIVE'
 AND c.class_id IS NULL;
 

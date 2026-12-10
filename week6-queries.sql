@@ -93,11 +93,6 @@ ORDER BY created_at DESC LIMIT 5;
 -- Extra Practice: projects with no client, tasks whose title contains the word "page", every different role in the users table.
 SELECT * FROM projects; 
 
--- projects with no client.
-SELECT * FROM projects 
-WHERE client IS NULL;
-
--- tasks whose title contains the word "page". (used double % for matching the result)
 -- 1: projects with no client.
 SELECT * FROM projects 
 WHERE client IS NULL;
@@ -117,21 +112,25 @@ SELECT DISTINCT role FROM users;
 
 -- • Show each task with its cost, if one hour costs 500 rupees (18 rows).
 SELECT * FROM tasks;
-SELECT 	title, estimated_hours * 500 AS cost FROM tasks;
+SELECT 	title, (estimated_hours * 500) AS cost FROM tasks;
 
 -- • Tasks with estimated hours between 5 and 10 (9 rows).
-SELECT title, estimated_hours FROM tasks WHERE estimated_hours BETWEEN 5 AND 10;
+SELECT title, estimated_hours FROM tasks 
+WHERE estimated_hours BETWEEN 5 AND 10;
 
 -- • Tasks whose status is todo or in_progress, using IN (12 rows).
-SELECT title, status FROM tasks WHERE status IN('todo', 'in_progress');
+SELECT title, status FROM tasks 
+WHERE status IN('todo', 'in_progress');
 
 -- •Users whose name does not start with A (5 rows).
 SELECT * FROM users;
 
-SELECT name FROM users WHERE name NOT LIKE 'A%';
+SELECT name FROM users 
+WHERE name NOT LIKE 'A%';
 
 -- • Users who joined in 2026, using YEAR (6 rows).
-SELECT name, joined_on FROM users WHERE YEAR(joined_on) = 2026;
+SELECT name, joined_on FROM users 
+WHERE YEAR(joined_on) = 2026;
 
 -- • Every user's name in capitals, with the number of characters in it (7 rows).
 SELECT upper(name) AS NAME, char_length(name) AS LENGTH FROM users;
@@ -148,10 +147,12 @@ SELECT * FROM tasks;
 SELECT title, ifnull(due_date, 'No due date') AS due_date FROM tasks;
 
 -- •Tasks due in April 2026, using YEAR and MONTH (1 row).
-SELECT title, due_date FROM tasks WHERE year(due_date) = 2026 AND month(due_date) = 04;
+SELECT title, due_date FROM tasks 
+WHERE year(due_date) = 2026 AND month(due_date) = 04;
 
 -- • For each task, the number of days between created_at and due_date, using DATEDIFF (18 rows).
-SELECT title, datediff(due_date, created_at) AS days FROM tasks ORDER BY days DESC;
+SELECT title, datediff(due_date, created_at) AS days FROM tasks 
+ORDER BY days DESC;
 
 -- • Every user's joining date written like "10 Jan 2026", using DATE_FORMAT (7 rows).
 SELECT * FROM users;
@@ -165,7 +166,7 @@ SELECT * FROM tasks;
 SELECT * FROM projects;
 SELECT * FROM users;
 
-SELECT title AS task_name, name AS Project_name FROM tasks 
+SELECT title AS task_name, name AS project_name FROM tasks 
 JOIN projects 
 ON tasks.project_id = projects.id;
 
@@ -177,13 +178,13 @@ WHERE status = 'in_progress';
 
 -- 8. Show all tasks of Shop Website with the assigned person's name, including tasks nobody is assigned to. (7 rows)
 
-SELECT t.title, u.name AS assigned_person 
+SELECT t.title, IFNULL(u.name, "No one assigned") AS assigned_person 
 FROM tasks t
 INNER JOIN projects p
 	ON t.project_id = p.id
 LEFT JOIN users u 
 	ON t.assigned_to = u.id
-WHERE p.name= 'Shop Website';
+WHERE p.name = 'Shop Website';
 
 -- 9. Find the user who has no tasks at all. (1 row)
 SELECT * FROM users;
@@ -213,7 +214,7 @@ INNER JOIN projects p
 	ON t.project_id = p.id 
 LEFT JOIN users u
 	ON t.assigned_to = u.id
-WHERE p.name = "School App" AND assigned_to IS NOT NULL;
+WHERE p.name = "School App" AND t.assigned_to IS NOT NULL;
 
 -- >>>>>>> QUERY SET - 3 <<<<<<< --
 
@@ -284,6 +285,7 @@ UPDATE tasks
 SET status = "done"
 WHERE project_id = 2 AND status = "in_progress";
 
+SELECT * FROM tasks;
 -- 19. Try to add a task with project_id 99, and a user with an email that already exists. Write down each error and which constraint stopped it.
 
 INSERT INTO users VALUES
@@ -353,6 +355,9 @@ EXPLAIN SELECT * FROM orders_big WHERE customer_id = 1234;  -- it has one row th
 
 CREATE INDEX cust_ind
 ON orders_big(customer_id);
+
+
+EXPLAIN SELECT customer_id FROM orders_big;
 /* after this the index column is shown in the explain. */
 
 -- 3. Add an index on created_at. Compare WHERE DATE(created_at) = '2026-06-15' with WHERE created_at >= '2026-06-15' AND created_at < '2026-06-16'. Which one uses the index, and why?
